@@ -17,6 +17,7 @@ export class TableTennisGame extends BaseGame {
     this.trail = new Trail(18);
     this.pointerPlayers = new Map();
     this.pointerTargets = [null, null];
+    this.pointerSamples = [null, null];
     this.serveDirection = Math.random() < 0.5 ? -1 : 1;
     this.elapsed = 0;
     this.lastWallSound = -1;
@@ -50,19 +51,35 @@ export class TableTennisGame extends BaseGame {
     this.trail.clear();
     this.pointerPlayers.clear();
     this.pointerTargets = [null, null];
+    this.pointerSamples = [null, null];
     this.rally = 0;
     this.rallyPulse = 0;
   }
 
-  handlePointerDown(pointerId, point) {
+  handlePointerDown(pointerId, point, event) {
     const player = point.x < this.width / 2 ? 0 : 1;
     this.pointerPlayers.set(pointerId, player);
-    this.pointerTargets[player] = point.y;
+    this.movePointerPaddle(player, point, event);
   }
 
-  handlePointerMove(pointerId, point) {
+  handlePointerMove(pointerId, point, event) {
     const player = this.pointerPlayers.get(pointerId);
-    if (player !== undefined) this.pointerTargets[player] = point.y;
+    if (player !== undefined) this.movePointerPaddle(player, point, event);
+  }
+
+  movePointerPaddle(player, point, event) {
+    const paddle = this.paddles[player];
+    const previous = this.pointerSamples[player];
+    const timestamp = event?.timeStamp ?? performance.now();
+    paddle.y = clamp(point.y, this.table.top + paddle.height / 2, this.table.bottom - paddle.height / 2);
+    if (previous) {
+      const elapsed = clamp((timestamp - previous.time) / 1000, 1 / 240, 0.05);
+      paddle.vy = clamp((paddle.y - previous.y) / elapsed, -1400, 1400);
+    } else {
+      paddle.vy = 0;
+    }
+    this.pointerTargets[player] = paddle.y;
+    this.pointerSamples[player] = { y: paddle.y, time: timestamp };
   }
 
   handlePointerUp(pointerId) {
@@ -70,18 +87,29 @@ export class TableTennisGame extends BaseGame {
     this.pointerPlayers.delete(pointerId);
     if (player === undefined) return;
     const stillActive = [...this.pointerPlayers.values()].includes(player);
-    if (!stillActive) this.pointerTargets[player] = null;
+    if (!stillActive) {
+      this.pointerTargets[player] = null;
+      this.pointerSamples[player] = null;
+      this.paddles[player].vy = 0;
+    }
   }
 
   movePaddle(paddle, player, dt) {
-    const direction = Number(this.input.isDown(player === 0 ? 'KeyS' : 'ArrowDown')) - Number(this.input.isDown(player === 0 ? 'KeyW' : 'ArrowUp'));
-    let targetVelocity = direction * 610;
+    const axis = player === 0
+      ? this.readAxis('KeyW', 'KeyS', 'KeyA', 'KeyD')
+      : this.readAxis('ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight');
+    const direction = axis.y;
+    if (direction === 0 && this.pointerTargets[player] !== null) {
+      paddle.y = this.pointerTargets[player];
+      paddle.vy = damp(paddle.vy, 0, 38, dt);
+      return;
+    }
+
     if (direction !== 0) {
       this.pointerTargets[player] = null;
-    } else if (this.pointerTargets[player] !== null) {
-      targetVelocity = clamp((this.pointerTargets[player] - paddle.y) * 17, -980, 980);
+      this.pointerSamples[player] = null;
     }
-    paddle.vy = damp(paddle.vy, targetVelocity, 23, dt);
+    paddle.vy = damp(paddle.vy, direction * 610, 23, dt);
     paddle.y += paddle.vy * dt;
     const minimumY = this.table.top + paddle.height / 2;
     const maximumY = this.table.bottom - paddle.height / 2;

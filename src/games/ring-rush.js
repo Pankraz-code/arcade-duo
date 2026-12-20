@@ -34,6 +34,7 @@ export class RingRushGame extends BaseGame {
       facingY: 0,
       dashCooldown: 0,
       dashTime: 0,
+      touchActive: false,
       trail: new Trail(11),
     };
   }
@@ -51,6 +52,7 @@ export class RingRushGame extends BaseGame {
       player.facingY = 0;
       player.dashCooldown = 0;
       player.dashTime = 0;
+      player.touchActive = false;
       player.trail.clear();
     });
     this.touchDash = [false, false];
@@ -97,9 +99,10 @@ export class RingRushGame extends BaseGame {
 
   movePlayer(player, dt) {
     const keyboard = player.player === 0
-      ? this.input.axis('KeyW', 'KeyS', 'KeyA', 'KeyD')
-      : this.input.axis('ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight');
+      ? this.readAxis('KeyW', 'KeyS', 'KeyA', 'KeyD')
+      : this.readAxis('ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight');
     const touch = this.touchAxes[player.player];
+    const touchActive = Math.hypot(touch.x, touch.y) > 0.05;
     const combined = normalize(keyboard.x + touch.x, keyboard.y + touch.y);
     const strength = Math.min(1, combined.magnitude);
     const axis = { x: combined.x * strength, y: combined.y * strength };
@@ -108,8 +111,9 @@ export class RingRushGame extends BaseGame {
     player.dashTime = Math.max(0, player.dashTime - dt);
 
     if (strength > 0.12) {
-      player.facingX = damp(player.facingX, combined.x, 18, dt);
-      player.facingY = damp(player.facingY, combined.y, 18, dt);
+      const response = touchActive ? 60 : 18;
+      player.facingX = damp(player.facingX, combined.x, response, dt);
+      player.facingY = damp(player.facingY, combined.y, response, dt);
       const facing = normalize(player.facingX, player.facingY);
       player.facingX = facing.x;
       player.facingY = facing.y;
@@ -122,12 +126,23 @@ export class RingRushGame extends BaseGame {
       this.tryDash(player, axis, strength);
     }
 
-    const acceleration = player.dashTime > 0 ? 620 : 1380;
-    player.vx += axis.x * acceleration * dt;
-    player.vy += axis.y * acceleration * dt;
-    const friction = Math.exp(-(strength > 0.05 ? 2.5 : 5.4) * dt);
-    player.vx *= friction;
-    player.vy *= friction;
+    const directTouch = touchActive && keyboard.magnitude === 0 && player.dashTime <= 0;
+    if (directTouch) {
+      player.vx = damp(player.vx, axis.x * 345, 120, dt);
+      player.vy = damp(player.vy, axis.y * 345, 120, dt);
+    } else {
+      const acceleration = player.dashTime > 0 ? 620 : 1380;
+      player.vx += axis.x * acceleration * dt;
+      player.vy += axis.y * acceleration * dt;
+      const friction = Math.exp(-(strength > 0.05 ? 2.5 : 5.4) * dt);
+      player.vx *= friction;
+      player.vy *= friction;
+    }
+    if (!touchActive && player.touchActive && keyboard.magnitude === 0 && player.dashTime <= 0) {
+      player.vx = 0;
+      player.vy = 0;
+    }
+    player.touchActive = touchActive;
     limitSpeed(player, player.dashTime > 0 ? 800 : 345);
     player.x += player.vx * dt;
     player.y += player.vy * dt;

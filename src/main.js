@@ -71,6 +71,8 @@ class ArcadeApp {
     this.playerNames = this.loadPlayerNames();
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.touchDevice = navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
+    this.verticalLayout = this.shouldUseVerticalLayout();
+    this.viewportFrame = null;
     this.activeGame = null;
     this.activeMetadata = null;
     this.accumulator = 0;
@@ -158,6 +160,8 @@ class ArcadeApp {
     });
 
     window.addEventListener('hashchange', () => this.route());
+    window.addEventListener('resize', () => this.onViewportChange());
+    window.addEventListener('orientationchange', () => this.onViewportChange());
     window.addEventListener('keydown', (event) => this.onGlobalKeyDown(event));
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.activeGame) this.activeGame.pause();
@@ -254,6 +258,8 @@ class ArcadeApp {
     this.joysticks.forEach((joystick) => joystick.reset());
     this.elements.game.hidden = true;
     this.elements.home.hidden = false;
+    this.elements.game.classList.remove('mobile-versus', 'joystick-game');
+    this.elements.canvasShell.classList.remove('vertical-game');
     this.elements.overlay.innerHTML = '';
     this.elements.roundMessage.hidden = true;
     this.elements.toast.hidden = true;
@@ -271,21 +277,19 @@ class ArcadeApp {
   showGame(metadata) {
     if (this.activeGame) this.activeGame.destroy();
     this.activeMetadata = metadata;
+    this.verticalLayout = this.shouldUseVerticalLayout();
     this.elements.home.hidden = true;
     this.elements.game.hidden = false;
     this.elements.game.style.setProperty('--game-accent', metadata.accent);
-    this.elements.canvasShell.style.setProperty('--game-ratio', metadata.ratio);
     this.elements.gameTitle.textContent = metadata.name;
     this.elements.gameKicker.textContent = `ARCADE DUO / ${metadata.number}`;
     this.elements.canvas.setAttribute('aria-label', `${metadata.name}: Spielbereich für zwei Spieler`);
-    this.elements.controlTip.querySelector('span').textContent = metadata.controlTip;
     this.elements.touchControls.hidden = !(this.touchDevice && metadata.touchMode === 'joystick');
     this.elements.scores.forEach((score) => { score.textContent = '0'; });
     this.previousScores = [0, 0];
     this.uiKey = '';
     this.accumulator = 0;
     this.updatePlayerNames(false);
-    this.updateControlLegend();
 
     this.activeGame = new metadata.GameClass({
       canvas: this.elements.canvas,
@@ -293,19 +297,58 @@ class ArcadeApp {
       audio: this.audio,
       targetScore: metadata.targetScore,
       reducedMotion: this.reducedMotion,
+      vertical: this.verticalLayout,
       onEvent: (event) => this.onGameEvent(event),
     });
     this.input.enabled = true;
     this.input.reset();
     this.joysticks.forEach((joystick) => joystick.reset());
+    this.applyGameOrientation(false);
     document.title = `${metadata.name} — Arcade Duo`;
     this.syncUI(true);
     window.scrollTo({ top: 0, behavior: this.reducedMotion ? 'auto' : 'smooth' });
   }
 
-  updateControlLegend() {
+  shouldUseVerticalLayout() {
+    return this.touchDevice && window.innerWidth <= 820 && window.innerHeight > window.innerWidth;
+  }
+
+  onViewportChange() {
+    if (this.viewportFrame) return;
+    this.viewportFrame = requestAnimationFrame(() => {
+      this.viewportFrame = null;
+      const vertical = this.shouldUseVerticalLayout();
+      if (vertical !== this.verticalLayout) {
+        this.verticalLayout = vertical;
+        if (this.activeMetadata) this.applyGameOrientation();
+      } else {
+        this.activeGame?.resize();
+      }
+    });
+  }
+
+  applyGameOrientation(refreshOverlay = true) {
     if (!this.activeMetadata) return;
-    this.activeMetadata.players.forEach((controls, player) => {
+    const metadata = this.activeMetadata;
+    const vertical = this.verticalLayout;
+    this.elements.game.classList.toggle('mobile-versus', vertical);
+    this.elements.game.classList.toggle('joystick-game', metadata.touchMode === 'joystick');
+    this.elements.canvasShell.classList.toggle('vertical-game', vertical);
+    this.elements.canvasShell.style.setProperty('--game-ratio', vertical ? metadata.verticalRatio : metadata.ratio);
+    this.elements.controlTip.querySelector('span').textContent = vertical ? metadata.mobileControlTip : metadata.controlTip;
+    this.activeGame?.setVertical(vertical);
+    this.joysticks.forEach((joystick, player) => joystick.setRotated(vertical && player === 1));
+    this.updateControlLegend();
+    if (refreshOverlay) this.syncUI(true);
+  }
+
+  getActiveControls() {
+    if (!this.activeMetadata) return [];
+    return this.verticalLayout ? this.activeMetadata.mobilePlayers : this.activeMetadata.players;
+  }
+
+  updateControlLegend() {
+    this.getActiveControls().forEach((controls, player) => {
       this.elements.playerControls[player].textContent = controls.short;
       this.elements.legendControls[player].textContent = controls.summary;
       const group = this.elements.keyGroups[player];
@@ -426,6 +469,10 @@ class ArcadeApp {
 
   renderReadyOverlay(snapshot) {
     const metadata = this.activeMetadata;
+    const controls = this.getActiveControls();
+    const placementNote = this.verticalLayout
+      ? '<div class="mobile-placement-note"><strong>SPIELER 2</strong> oben an der Kamera · <strong>SPIELER 1</strong> unten am Ladeanschluss</div>'
+      : '';
     const targetButtons = metadata.targetOptions.map((target) => `
       <button class="target-option ${target === snapshot.targetScore ? 'active' : ''}" data-target="${target}" aria-pressed="${target === snapshot.targetScore}">${target}</button>
     `).join('');
@@ -435,6 +482,7 @@ class ArcadeApp {
         <span class="overlay-eyebrow">${metadata.name.toUpperCase()} / LOKALES MATCH</span>
         <h2>Bereit fürs Duell?</h2>
         <p>${metadata.description}</p>
+        ${placementNote}
         <div class="match-setup">
           <div class="name-fields">
             <label class="name-field"><span>SPIELER 1</span><input data-player-name="0" value="${escapeHtml(this.playerNames[0])}" maxlength="12" autocomplete="off" /></label>
@@ -443,11 +491,11 @@ class ArcadeApp {
           <div class="target-picker"><span>MATCH BIS</span><div class="target-options">${targetButtons}</div></div>
         </div>
         <div class="overlay-controls">
-          <div class="overlay-control"><strong>SPIELER 1</strong><span>${metadata.players[0].detail}</span></div>
-          <div class="overlay-control"><strong>SPIELER 2</strong><span>${metadata.players[1].detail}</span></div>
+          <div class="overlay-control"><strong>SPIELER 1</strong><span>${controls[0].detail}</span></div>
+          <div class="overlay-control"><strong>SPIELER 2</strong><span>${controls[1].detail}</span></div>
         </div>
         <div class="overlay-actions"><button class="button button-primary" data-overlay-action="start"><svg class="icon"><use href="#icon-play"></use></svg>Match starten<svg class="icon"><use href="#icon-arrow"></use></svg></button></div>
-        <span class="overlay-note">ESC pausiert · Auf Touch-Geräten direkt im Spielfeld steuern</span>
+        <span class="overlay-note">${this.verticalLayout ? 'Direkter Touch ohne Glättung · Gerät hochkant zwischen euch halten' : 'ESC pausiert · Auf Touch-Geräten direkt im Spielfeld steuern'}</span>
       </div>
     `;
   }

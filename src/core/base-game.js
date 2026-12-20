@@ -2,7 +2,7 @@ import { Match } from './match.js';
 import { ParticleSystem } from './effects.js';
 
 export class BaseGame {
-  constructor({ canvas, input, audio, onEvent = () => {}, width, height, targetScore = 7, reducedMotion = false }) {
+  constructor({ canvas, input, audio, onEvent = () => {}, width, height, targetScore = 7, reducedMotion = false, vertical = false }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.input = input;
@@ -15,7 +15,8 @@ export class BaseGame {
     this.touchAxes = [{ x: 0, y: 0 }, { x: 0, y: 0 }];
     this.touchDash = [false, false];
     this.activePointers = new Map();
-    this.view = { scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };
+    this.vertical = vertical;
+    this.view = { scale: 1, offsetX: 0, offsetY: 0, dpr: 1, vertical };
     this.shake = 0;
     this.reducedMotion = reducedMotion;
 
@@ -41,20 +42,35 @@ export class BaseGame {
       this.canvas.width = pixelWidth;
       this.canvas.height = pixelHeight;
     }
-    const scale = Math.min(rectangle.width / this.width, rectangle.height / this.height);
+    const scale = this.vertical
+      ? Math.min(rectangle.width / this.height, rectangle.height / this.width)
+      : Math.min(rectangle.width / this.width, rectangle.height / this.height);
     this.view = {
       scale,
       dpr,
-      offsetX: (rectangle.width - this.width * scale) / 2,
-      offsetY: (rectangle.height - this.height * scale) / 2,
+      vertical: this.vertical,
+      offsetX: this.vertical
+        ? rectangle.width / 2 - this.height * scale / 2
+        : (rectangle.width - this.width * scale) / 2,
+      offsetY: this.vertical
+        ? rectangle.height / 2 + this.width * scale / 2
+        : (rectangle.height - this.height * scale) / 2,
     };
   }
 
   pointFromEvent(event) {
     const rectangle = this.canvas.getBoundingClientRect();
+    const pointerX = event.clientX - rectangle.left;
+    const pointerY = event.clientY - rectangle.top;
+    if (this.view.vertical) {
+      return {
+        x: (this.view.offsetY - pointerY) / this.view.scale,
+        y: (pointerX - this.view.offsetX) / this.view.scale,
+      };
+    }
     return {
-      x: (event.clientX - rectangle.left - this.view.offsetX) / this.view.scale,
-      y: (event.clientY - rectangle.top - this.view.offsetY) / this.view.scale,
+      x: (pointerX - this.view.offsetX) / this.view.scale,
+      y: (pointerY - this.view.offsetY) / this.view.scale,
     };
   }
 
@@ -86,19 +102,41 @@ export class BaseGame {
     this.activePointers.delete(event.pointerId);
   }
 
-  handlePointerDown(pointerId, point) {
-    this.handlePointerMove(pointerId, point);
+  handlePointerDown(pointerId, point, event) {
+    this.handlePointerMove(pointerId, point, event);
   }
 
   handlePointerMove() {}
 
   handlePointerUp() {}
 
+  setVertical(vertical) {
+    const next = Boolean(vertical);
+    if (this.vertical !== next) {
+      this.vertical = next;
+      this.activePointers.clear();
+      this.pointerPlayers?.clear();
+      if (this.pointerTargets) this.pointerTargets = [null, null];
+      if (this.pointerSamples) this.pointerSamples = [null, null];
+      this.touchAxes = [{ x: 0, y: 0 }, { x: 0, y: 0 }];
+    }
+    this.resize();
+  }
+
+  readAxis(up, down, left, right) {
+    const axis = this.input.axis(up, down, left, right);
+    if (!this.vertical) return axis;
+    return { x: -axis.y, y: axis.x, magnitude: axis.magnitude };
+  }
+
   setTouchAxis(player, x, y) {
     if (player !== 0 && player !== 1) return;
     const magnitude = Math.hypot(x, y);
     const scale = magnitude > 1 ? 1 / magnitude : 1;
-    this.touchAxes[player] = { x: x * scale, y: y * scale };
+    const normalized = { x: x * scale, y: y * scale };
+    this.touchAxes[player] = this.vertical
+      ? { x: -normalized.y, y: normalized.x }
+      : normalized;
   }
 
   queueDash(player) {
@@ -207,11 +245,12 @@ export class BaseGame {
 
   render() {
     const ctx = this.ctx;
-    const { dpr, scale, offsetX, offsetY } = this.view;
+    const { dpr, scale, offsetX, offsetY, vertical } = this.view;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#080b10';
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY);
+    if (vertical) ctx.setTransform(0, -dpr * scale, dpr * scale, 0, dpr * offsetX, dpr * offsetY);
+    else ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offsetX, dpr * offsetY);
     ctx.save();
     if (this.shake > 0) {
       ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);

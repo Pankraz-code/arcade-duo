@@ -1,8 +1,9 @@
 export class Joystick {
-  constructor(element, onChange) {
+  constructor(element, onChange, { rotated = false } = {}) {
     this.element = element;
     this.knob = element.querySelector('.joystick-knob');
     this.onChange = onChange;
+    this.rotated = rotated;
     this.pointerId = null;
     this.onPointerDown = this.onPointerDown.bind(this);
     this.onPointerMove = this.onPointerMove.bind(this);
@@ -51,8 +52,15 @@ export class Joystick {
       x = x / distance * maximum;
       y = y / distance * maximum;
     }
-    this.knob.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+    const knobX = this.rotated ? -x : x;
+    const knobY = this.rotated ? -y : y;
+    this.knob.style.transform = `translate(calc(-50% + ${knobX}px), calc(-50% + ${knobY}px))`;
     this.onChange(x / maximum, y / maximum);
+  }
+
+  setRotated(rotated) {
+    this.rotated = Boolean(rotated);
+    this.reset();
   }
 
   reset() {
