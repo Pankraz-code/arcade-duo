@@ -1,0 +1,16 @@
+{
+  "name": "arcade-duo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lokales 2-Spieler-Game-Center für den Browser",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
