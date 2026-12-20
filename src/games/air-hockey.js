@@ -26,7 +26,7 @@ export class AirHockeyGame extends BaseGame {
     this.goalHalf = 94;
     this.colors = COLORS;
     this.mallets = [this.createMallet(0), this.createMallet(1)];
-    this.puck = { x: 500, y: 310, vx: 0, vy: 0, radius: 17, invMass: 1 };
+    this.puck = { x: 500, y: 310, vx: 0, vy: 0, radius: 24, invMass: 1 };
     this.trail = new Trail(17);
     this.pointerPlayers = new Map();
     this.pointerTargets = [null, null];

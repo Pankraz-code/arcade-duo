@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0d12" />
-    <meta name="description" content="Arcade Duo ist dein lokales 2-Spieler-Game-Center mit Air Hockey, Tischtennis und Ring Rush – direkt im Browser." />
+    <meta name="description" content="Arcade Duo ist dein lokales 2-Spieler-Game-Center mit zehn Spielen wie Air Hockey, Tischtennis, Ring Rush, Snake Duel und Vier Gewinnt – direkt im Browser." />
     <title>Arcade Duo — Zwei Spieler. Ein Bildschirm.</title>
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
@@ -27,6 +27,12 @@
       <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></symbol>
       <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></symbol>
       <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 13 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" /></symbol>
+      <symbol id="icon-laser" viewBox="0 0 24 24"><path d="M3 12h12m-4-4 4 4-4 4M17 5v14M21 5v14" /></symbol>
+      <symbol id="icon-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m12 7 1.4 3.1 3.4.4-2.5 2.3.7 3.4-3-1.7-3 1.7.7-3.4-2.5-2.3 3.4-.4L12 7Z" /></symbol>
+      <symbol id="icon-pulse" viewBox="0 0 24 24"><path d="M2 12h4l2-6 4 12 2-6h8" /></symbol>
+      <symbol id="icon-snake" viewBox="0 0 24 24"><path d="M3 17h10a4 4 0 0 0 0-8H7a3 3 0 0 1 0-6h10" /><circle cx="18" cy="3" r="1" /></symbol>
+      <symbol id="icon-balloon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 1 6 6c0 4-6 9-6 9S6 13 6 9a6 6 0 0 1 6-6Zm0 12v6m-2-2 2 2 2-2" /></symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M3 15h18M9 3v18M15 3v18" /></symbol>
     </svg>
 
     <div class="background-grid" aria-hidden="true"></div>
@@ -56,7 +62,7 @@
             <div class="hero-copy">
               <div class="eyebrow"><span></span>DEIN LOKALES ARCADE-CENTER</div>
               <h1>ZWEI SPIELER.<br /><span>EIN BILDSCHIRM.</span><br />NULL AUSREDEN.</h1>
-              <p class="hero-description">Drei Spiele. Ein Gerät. Unendlich viele Revanchen. Schnapp dir deinen Gegenüber und mach aus jedem Treffen ein kleines Turnier.</p>
+              <p class="hero-description">Zehn Spiele. Ein Gerät. Unendlich viele Revanchen. Schnapp dir deinen Gegenüber und mach aus jedem Treffen ein kleines Turnier.</p>
               <div class="hero-actions">
                 <button class="button button-primary" data-game="air-hockey">
                   <svg class="icon"><use href="#icon-play"></use></svg>
@@ -101,7 +107,7 @@
               <div><span class="section-index">01 / SPIELE</span><h2>Wähle dein Duell.</h2></div>
               <p>Jedes Spiel ist in Sekunden verstanden<br />und schwer wieder loszulassen.</p>
             </div>
-            <div class="game-grid">
+            <div class="game-grid" id="game-grid">
               <article class="game-card game-card-air">
                 <div class="game-card-visual">
                   <span class="game-number">01</span><span class="game-tag">KLASSIKER</span>
@@ -225,7 +231,7 @@
     <dialog class="modal" id="help-dialog" aria-labelledby="help-title">
       <div class="modal-header"><div><span class="section-index">ARCADE DUO / HANDBUCH</span><h2 id="help-title">Steuerung & Tipps</h2></div><button class="icon-button" id="help-close" aria-label="Hilfe schließen"><svg class="icon"><use href="#icon-close"></use></svg></button></div>
       <div class="mobile-help-note"><strong>Handy hochkant zwischen euch halten:</strong> Spieler 2 sitzt oben an der Kamera, Spieler 1 unten am Ladeanschluss. Schläger folgen direkt dem Finger. Bei Ring Rush ist der obere Joystick für Spieler 2 um 180° gedreht.</div>
-      <div class="help-grid">
+      <div class="help-grid" id="help-grid">
         <section class="help-game one"><span class="help-number">01</span><h3>Air Hockey</h3><p>Bewege deinen Schläger in deiner Hälfte. Triff den Puck mit Schwung und sichere die Ecken ab.</p><dl><div><dt>Spieler 1</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div><div><dt>Spieler 2</dt><dd><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></dd></div></dl><small>Touch: Schläger direkt auf der eigenen Hälfte ziehen.</small></section>
         <section class="help-game two"><span class="help-number">02</span><h3>Tischtennis</h3><p>Bewege dich auf und ab. Treffpunkt und Schlägerbewegung bestimmen Winkel und Tempo des Balls.</p><dl><div><dt>Spieler 1</dt><dd><kbd>W</kbd><kbd>S</kbd></dd></div><div><dt>Spieler 2</dt><dd><kbd>↑</kbd><kbd>↓</kbd></dd></div></dl><small>Touch: Auf der eigenen Seite auf und ab ziehen.</small></section>
         <section class="help-game three"><span class="help-number">03</span><h3>Ring Rush</h3><p>Bewege deinen Bot und stoße den Gegner über die Ringkante. Der Dash gibt kurzzeitig extra Tempo. Nach zehn Sekunden verengt sich der Ring.</p><dl><div><dt>Spieler 1</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>F</kbd></dd></div><div><dt>Spieler 2</dt><dd><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> + <kbd>Enter</kbd></dd></div></dl><small>Touch: Joysticks bewegen, DASH-Button auslösen.</small></section>

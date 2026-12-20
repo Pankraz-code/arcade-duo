@@ -59,6 +59,25 @@ test('point starts round delay and next round resets countdown', () => {
   assert.deepEqual(match.scores, [1, 0]);
 });
 
+test('continuous scoring keeps the action running between points', () => {
+  const match = new Match(3);
+  startPlaying(match);
+  assert.deepEqual(match.awardPoint(0, 'Treffer', true), { type: 'score', player: 0, score: 1, continuous: true });
+  assert.equal(match.state, 'playing');
+  assert.equal(match.round, 1);
+  assert.deepEqual(match.scores, [1, 0]);
+});
+
+test('continuous scoring still ends the match at the target', () => {
+  const match = new Match(2);
+  startPlaying(match);
+  match.awardPoint(1, 'Treffer', true);
+  assert.equal(match.state, 'playing');
+  assert.deepEqual(match.awardPoint(1, 'Treffer', true), { type: 'matchOver', player: 1, score: 2 });
+  assert.equal(match.state, 'matchOver');
+  assert.equal(match.winner, 1);
+});
+
 test('reaching target ends match and declares winner', () => {
   const match = new Match(2);
   startPlaying(match);

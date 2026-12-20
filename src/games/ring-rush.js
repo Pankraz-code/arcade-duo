@@ -316,8 +316,33 @@ export class RingRushGame extends BaseGame {
     }
   }
 
+  drawDirectionArrow(ctx, player, color) {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(Math.atan2(player.facingY, player.facingX));
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = colorWithAlpha(color, 0.62);
+    ctx.fillStyle = colorWithAlpha(color, 0.8);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 16;
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(52, 0);
+    ctx.lineTo(112, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(136, 0);
+    ctx.lineTo(104, -23);
+    ctx.lineTo(104, 23);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   drawPlayer(ctx, player) {
     const color = COLORS[player.player];
+    this.drawDirectionArrow(ctx, player, color);
     const speed = Math.hypot(player.vx, player.vy);
     player.trail.render(ctx, color, 18);
 

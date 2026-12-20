@@ -5,9 +5,11 @@ import { constrainMalletToHalf } from '../src/games/air-hockey.js';
 
 const table = { left: 54, right: 946, top: 48, bottom: 572, centerX: 500, centerY: 310 };
 
-test('game catalog contains three unique playable games', () => {
-  assert.equal(GAMES.length, 3);
-  assert.equal(new Set(GAMES.map((game) => game.id)).size, 3);
+test('game catalog contains ten unique playable games', () => {
+  assert.equal(GAMES.length, 10);
+  assert.equal(new Set(GAMES.map((game) => game.id)).size, 10);
+  assert.equal(GAMES.filter((game) => game.featured).length, 3);
+  assert.equal(GAMES.filter((game) => !game.featured).length, 7);
   for (const game of GAMES) {
     assert.equal(typeof game.GameClass, 'function');
     assert.ok(game.targetOptions.includes(game.targetScore));

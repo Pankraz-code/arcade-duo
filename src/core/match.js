@@ -71,7 +71,7 @@ export class Match {
     return events;
   }
 
-  awardPoint(player, message = '') {
+  awardPoint(player, message = '', continuous = false) {
     if (this.state !== 'playing') return null;
     if (player !== 0 && player !== 1) throw new RangeError('player must be 0 or 1');
 
@@ -84,6 +84,7 @@ export class Match {
       return { type: 'matchOver', player, score: this.scores[player] };
     }
 
+    if (continuous) return { type: 'score', player, score: this.scores[player], continuous: true };
     this.state = 'roundOver';
     this.roundTimer = this.roundDelay;
     return { type: 'score', player, score: this.scores[player] };
