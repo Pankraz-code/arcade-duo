@@ -30,6 +30,7 @@ export class AirHockeyGame extends BaseGame {
     this.trail = new Trail(17);
     this.pointerPlayers = new Map();
     this.pointerTargets = [null, null];
+    this.pointerSamples = [null, null];
     this.elapsed = 0;
     this.lastHitSound = -1;
     this.lastWallSound = -1;
@@ -66,18 +67,37 @@ export class AirHockeyGame extends BaseGame {
     this.trail.clear();
     this.pointerPlayers.clear();
     this.pointerTargets = [null, null];
+    this.pointerSamples = [null, null];
   }
 
-  handlePointerDown(pointerId, point) {
+  handlePointerDown(pointerId, point, event) {
     const player = point.x < this.width / 2 ? 0 : 1;
     this.pointerPlayers.set(pointerId, player);
-    this.pointerTargets[player] = { ...point };
+    this.movePointerMallet(player, point, event);
   }
 
-  handlePointerMove(pointerId, point) {
+  handlePointerMove(pointerId, point, event) {
     const player = this.pointerPlayers.get(pointerId);
-    if (player === undefined) return;
-    this.pointerTargets[player] = { ...point };
+    if (player !== undefined) this.movePointerMallet(player, point, event);
+  }
+
+  movePointerMallet(player, point, event) {
+    const mallet = this.mallets[player];
+    const previous = this.pointerSamples[player];
+    const timestamp = event?.timeStamp ?? performance.now();
+    mallet.x = point.x;
+    mallet.y = point.y;
+    constrainMalletToHalf(mallet, player, this.table);
+    if (previous) {
+      const elapsed = clamp((timestamp - previous.time) / 1000, 1 / 240, 0.05);
+      mallet.vx = clamp((mallet.x - previous.x) / elapsed, -1400, 1400);
+      mallet.vy = clamp((mallet.y - previous.y) / elapsed, -1400, 1400);
+    } else {
+      mallet.vx = 0;
+      mallet.vy = 0;
+    }
+    this.pointerTargets[player] = { x: mallet.x, y: mallet.y };
+    this.pointerSamples[player] = { x: mallet.x, y: mallet.y, time: timestamp };
   }
 
   handlePointerUp(pointerId) {
@@ -85,26 +105,34 @@ export class AirHockeyGame extends BaseGame {
     this.pointerPlayers.delete(pointerId);
     if (player === undefined) return;
     const stillActive = [...this.pointerPlayers.values()].includes(player);
-    if (!stillActive) this.pointerTargets[player] = null;
+    if (!stillActive) {
+      this.pointerTargets[player] = null;
+      this.pointerSamples[player] = null;
+      this.mallets[player].vx = 0;
+      this.mallets[player].vy = 0;
+    }
   }
 
   moveMallet(mallet, player, dt) {
     const axis = player === 0
-      ? this.input.axis('KeyW', 'KeyS', 'KeyA', 'KeyD')
-      : this.input.axis('ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight');
-    let targetVelocityX = axis.x * 590;
-    let targetVelocityY = axis.y * 590;
+      ? this.readAxis('KeyW', 'KeyS', 'KeyA', 'KeyD')
+      : this.readAxis('ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight');
+    if (axis.magnitude === 0 && this.pointerTargets[player]) {
+      const target = this.pointerTargets[player];
+      mallet.x = target.x;
+      mallet.y = target.y;
+      mallet.vx = damp(mallet.vx, 0, 38, dt);
+      mallet.vy = damp(mallet.vy, 0, 38, dt);
+      constrainMalletToHalf(mallet, player, this.table);
+      return;
+    }
 
     if (axis.magnitude > 0) {
       this.pointerTargets[player] = null;
-    } else if (this.pointerTargets[player]) {
-      const target = this.pointerTargets[player];
-      targetVelocityX = clamp((target.x - mallet.x) * 15, -980, 980);
-      targetVelocityY = clamp((target.y - mallet.y) * 15, -980, 980);
+      this.pointerSamples[player] = null;
     }
-
-    mallet.vx = damp(mallet.vx, targetVelocityX, 20, dt);
-    mallet.vy = damp(mallet.vy, targetVelocityY, 20, dt);
+    mallet.vx = damp(mallet.vx, axis.x * 590, 20, dt);
+    mallet.vy = damp(mallet.vy, axis.y * 590, 20, dt);
     mallet.x += mallet.vx * dt;
     mallet.y += mallet.vy * dt;
     constrainMalletToHalf(mallet, player, this.table);

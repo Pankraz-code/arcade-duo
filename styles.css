@@ -2798,6 +2798,191 @@ kbd {
   }
 }
 
+.mobile-help-note {
+  display: none;
+}
+
+.mobile-placement-note {
+  margin: -4px 0 16px;
+  padding: 10px 12px;
+  border: 1px solid rgba(200, 255, 90, 0.16);
+  border-radius: 10px;
+  background: var(--lime-soft);
+  color: #b8c0b4;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.mobile-placement-note strong {
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 820px) and (orientation: portrait) {
+  body.touch-device .mobile-help-note {
+    display: block;
+    margin-bottom: 18px;
+    padding: 14px;
+    border: 1px solid rgba(200, 255, 90, 0.18);
+    border-radius: 12px;
+    background: var(--lime-soft);
+    color: #b8c0b4;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .mobile-help-note strong {
+    color: var(--lime);
+  }
+
+  #game-screen.mobile-versus {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  #game-screen.mobile-versus .game-heading {
+    order: 0;
+    flex: none;
+    margin-bottom: 0;
+  }
+
+  #game-screen.mobile-versus .scoreboard {
+    display: contents;
+  }
+
+  #game-screen.mobile-versus .match-center,
+  #game-screen.mobile-versus .control-legend,
+  #game-screen.mobile-versus .touch-center {
+    display: none;
+  }
+
+  #game-screen.mobile-versus .player-score {
+    width: 100%;
+    min-height: 46px;
+    flex: none;
+    padding: 7px 14px;
+    border-radius: 12px;
+  }
+
+  #game-screen.mobile-versus .player-two {
+    order: 1;
+    transform: rotate(180deg);
+  }
+
+  #game-screen.mobile-versus .touch-player-two {
+    order: 2;
+  }
+
+  #game-screen.mobile-versus .canvas-shell {
+    order: 3;
+    width: 100%;
+    height: 52vh;
+    min-height: 320px;
+    max-height: none;
+    flex: none;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+
+  #game-screen.mobile-versus.joystick-game .canvas-shell {
+    height: 40vh;
+    min-height: 260px;
+  }
+
+  #game-screen.mobile-versus .player-one {
+    order: 4;
+  }
+
+  #game-screen.mobile-versus .touch-player-one {
+    order: 5;
+  }
+
+  #game-screen.mobile-versus .touch-controls:not([hidden]) {
+    display: contents;
+  }
+
+  #game-screen.mobile-versus .touch-cluster {
+    width: 100%;
+    flex: none;
+    justify-content: center;
+    gap: 22px;
+    padding: 3px 0;
+  }
+
+  #game-screen.mobile-versus .touch-player-two {
+    transform: rotate(180deg);
+  }
+
+  #game-screen.mobile-versus .touch-cluster > span {
+    display: block;
+    color: var(--muted);
+    font-size: 8px;
+    writing-mode: initial;
+  }
+
+  #game-screen.mobile-versus .joystick {
+    width: 80px;
+    height: 80px;
+  }
+
+  #game-screen.mobile-versus .joystick-knob {
+    width: 36px;
+    height: 36px;
+  }
+
+  #game-screen.mobile-versus .dash-button {
+    width: 56px;
+    height: 56px;
+  }
+
+  #game-screen.mobile-versus .player-identity small {
+    display: block;
+    margin-top: 3px;
+    font-size: 7px;
+  }
+
+  #game-screen.mobile-versus .player-identity strong {
+    max-width: 60vw;
+    font-size: 11px;
+  }
+
+  #game-screen.mobile-versus .score-value {
+    font-size: 30px;
+  }
+
+  #game-screen.mobile-versus .round-message {
+    top: 10px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 370px) and (orientation: portrait) {
+  #game-screen.mobile-versus .canvas-shell {
+    height: 48vh;
+    min-height: 290px;
+  }
+
+  #game-screen.mobile-versus.joystick-game .canvas-shell {
+    height: 38vh;
+    min-height: 240px;
+  }
+
+  #game-screen.mobile-versus .joystick {
+    width: 72px;
+    height: 72px;
+  }
+
+  #game-screen.mobile-versus .dash-button {
+    width: 50px;
+    height: 50px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

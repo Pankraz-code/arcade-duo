@@ -20,6 +20,8 @@ Ein Sumo-Arcade-Duell mit Beschleunigung, Reibung, Dash-Cooldowns und Impuls-Kol
 
 - Lokaler Multiplayer für zwei Personen an einem Gerät
 - Tastatur-, Maus- und Multi-Touch-Steuerung
+- Direkte 1:1-Touch-Steuerung ohne Nachlauf oder Glättung
+- Hochkant-Gegenüber-Modus mit Spieler 2 an der Kamera und Spieler 1 am Ladeanschluss
 - Separater Countdown, Punkte, Runden und Siegerbildschirm für jedes Match
 - Einstellbare Spielernamen und Matchlänge
 - Pause per `Esc` oder `P`, automatisches Pausieren bei Tab-Wechsel und geöffneter Hilfe
@@ -55,6 +57,10 @@ Der mitgelieferte Server bindet ausschließlich an `127.0.0.1` und dient nur der
 | Tischtennis | `W` / `S` | `↑` / `↓` | Auf der eigenen Seite auf und ab ziehen |
 | Ring Rush | `W` `A` `S` `D`, Dash mit `F` oder `Leertaste` | Pfeiltasten, Dash mit `Enter` | Zwei Joysticks und DASH-Buttons |
 
+### Handy im Gegenüber-Modus
+
+Auf Touch-Geräten im Hochformat wird das Spielfeld automatisch hochkant ausgerichtet. **Spieler 2 sitzt oben an der Kamera, Spieler 1 unten am Ladeanschluss.** Punktanzeigen und Controls sind den jeweiligen Geräteseiten zugeordnet. Air Hockey und Tischtennis folgen jedem Finger ohne Glättung direkt 1:1. Bei Ring Rush liegt der obere Joystick für Spieler 2 um 180° gedreht oben, der Joystick für Spieler 1 unten; beide reagieren ohne spürbare Anlaufzeit und stoppen beim Loslassen sofort. Beim Drehen des Geräts wechselt die Anwendung automatisch zwischen Hoch- und Querformat. Die PC-Steuerung bleibt unverändert.
+
 Allgemein:
 
 - `Esc` oder `P`: Match pausieren beziehungsweise fortsetzen
@@ -70,7 +76,7 @@ npm test
 npm run check
 ```
 
-Die Test-Suite deckt Match-Zustände, Countdowns, Rundenwechsel, Siege, Pausen, Unentschieden, Vektormathematik, Kollisionen, Geschwindigkeitslimits, Schlägerbegrenzungen und Rückschlagwinkel ab. Laufzeit-Smoke-Tests initialisieren und rendern außerdem alle drei Spiele und prüfen Tor- beziehungsweise Rauswurferkennung.
+Die Test-Suite deckt Match-Zustände, Countdowns, Rundenwechsel, Siege, Pausen, Unentschieden, Vektormathematik, Kollisionen, Geschwindigkeitslimits, Schlägerbegrenzungen und Rückschlagwinkel ab. Laufzeit-Smoke-Tests initialisieren und rendern außerdem alle drei Spiele, prüfen Tor- beziehungsweise Rauswurferkennung, die Umrechnung der oberen und unteren Handyseite sowie die direkte Touch-Position ohne Nachlauf und den sofortigen Joystick-Stopp.
 
 Das Check-Skript prüft die JavaScript-Syntax, doppelte und fehlende HTML-IDs, lokale Dateiverweise sowie die strukturelle Klammerbalance des CSS.
 
