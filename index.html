@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta name="description" content="Arcade Duo ist dein lokales 2-Spieler-Game-Center mit Air Hockey, Tischtennis und Ring Rush – direkt im Browser." />
+    <title>Arcade Duo — Zwei Spieler. Ein Bildschirm.</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+      <symbol id="icon-back" viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6" /></symbol>
+      <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4c1.3 1.7 1.3 4.3 0 6m3-9c3.4 3.4 3.4 8.6 0 12" /></symbol>
+      <symbol id="icon-muted" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6" /></symbol>
+      <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M9.8 9a2.3 2.3 0 0 1 4.5.7c0 1.8-2.3 2-2.3 3.8m0 3.2v.1" /></symbol>
+      <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z" /></symbol>
+      <symbol id="icon-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3" /><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2" /></symbol>
+      <symbol id="icon-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" /><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 13h.1M10 13h.1M14 13h.1M18 13h.1M8 16h8" /></symbol>
+      <symbol id="icon-touch" viewBox="0 0 24 24"><path d="M8 11V6a2 2 0 0 1 4 0v4-2a2 2 0 0 1 4 0v3-1a2 2 0 0 1 4 0v5c0 4-3 6-7 6h-1c-3 0-5-1-7-4l-3-4a2 2 0 0 1 3-2l3 3" /></symbol>
+      <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z" /></symbol>
+      <symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm4 9v4m-4 3h8m-6-3h4M8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4" /></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></symbol>
+      <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 13 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" /></symbol>
+    </svg>
+
+    <div class="background-grid" aria-hidden="true"></div>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <header class="site-header">
+        <button class="brand" data-action="home" aria-label="Arcade Duo Startseite">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+          <span class="brand-word">ARCADE<span>DUO</span></span>
+        </button>
+        <div class="header-actions">
+          <div class="local-pill"><span class="status-dot"></span>2 SPIELER · 1 GERÄT</div>
+          <button class="icon-button" id="sound-toggle" aria-label="Ton ausschalten" title="Ton ein-/ausschalten">
+            <svg class="icon"><use href="#icon-sound"></use></svg>
+          </button>
+          <button class="icon-button" id="help-open" aria-label="Hilfe und Steuerung öffnen" title="Hilfe und Steuerung">
+            <svg class="icon"><use href="#icon-help"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section id="home-screen" class="screen">
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="eyebrow"><span></span>DEIN LOKALES ARCADE-CENTER</div>
+              <h1>ZWEI SPIELER.<br /><span>EIN BILDSCHIRM.</span><br />NULL AUSREDEN.</h1>
+              <p class="hero-description">Drei Spiele. Ein Gerät. Unendlich viele Revanchen. Schnapp dir deinen Gegenüber und mach aus jedem Treffen ein kleines Turnier.</p>
+              <div class="hero-actions">
+                <button class="button button-primary" data-game="air-hockey">
+                  <svg class="icon"><use href="#icon-play"></use></svg>
+                  Direkt losspielen
+                  <svg class="icon button-arrow"><use href="#icon-arrow"></use></svg>
+                </button>
+                <button class="button button-ghost" id="how-it-works-button">So funktioniert's</button>
+              </div>
+              <div class="hero-meta">
+                <div class="player-avatars" aria-hidden="true"><span>P1</span><span>P2</span></div>
+                <p><strong>Lokal. Sofort. Kostenlos.</strong><br />Kein Login. Keine Installation.</p>
+              </div>
+            </div>
+
+            <div class="hero-visual" aria-hidden="true">
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+              <div class="demo-window">
+                <div class="demo-header"><span><i></i>AIR HOCKEY</span><span class="live-pill">LOCAL LIVE</span></div>
+                <div class="demo-score"><span>YOU <b>04</b></span><small>FIRST TO 7</small><span><b>03</b> RIVAL</span></div>
+                <div class="demo-table">
+                  <div class="demo-goal demo-goal-left"></div>
+                  <div class="demo-goal demo-goal-right"></div>
+                  <div class="demo-center-line"></div>
+                  <div class="demo-center-circle"></div>
+                  <div class="demo-mallet demo-mallet-one"><i></i></div>
+                  <div class="demo-mallet demo-mallet-two"><i></i></div>
+                  <div class="demo-puck-trail"></div>
+                  <div class="demo-puck"></div>
+                  <span class="demo-label demo-label-one">P1</span>
+                  <span class="demo-label demo-label-two">P2</span>
+                </div>
+                <div class="demo-footer"><span>W A S D</span><b>VS</b><span>↑ ↓ ← →</span></div>
+              </div>
+              <div class="float-card float-card-one"><span class="float-icon"><svg class="icon"><use href="#icon-bolt"></use></svg></span><span>Schnelle Duelle<small>sofort startklar</small></span></div>
+              <div class="float-card float-card-two"><span class="float-icon violet"><svg class="icon"><use href="#icon-users"></use></svg></span><span>Nur zu zweit<small>mehr Spaß garantiert</small></span></div>
+            </div>
+          </div>
+
+          <section class="games-section" id="games">
+            <div class="section-heading">
+              <div><span class="section-index">01 / SPIELE</span><h2>Wähle dein Duell.</h2></div>
+              <p>Jedes Spiel ist in Sekunden verstanden<br />und schwer wieder loszulassen.</p>
+            </div>
+            <div class="game-grid">
+              <article class="game-card game-card-air">
+                <div class="game-card-visual">
+                  <span class="game-number">01</span><span class="game-tag">KLASSIKER</span>
+                  <div class="mini-table mini-air">
+                    <i class="mini-goal left"></i><i class="mini-goal right"></i><i class="mini halfway"></i><i class="mini-circle"></i>
+                    <i class="mini-mallet one"></i><i class="mini-mallet two"></i><i class="mini-puck"></i>
+                  </div>
+                </div>
+                <div class="game-card-body">
+                  <div class="game-card-title"><h3>Air Hockey</h3><span class="game-arrow"><svg class="icon"><use href="#icon-arrow"></use></svg></span></div>
+                  <p>Reaktion, Winkel und volle Kontrolle. Schieße den Puck an deinem Gegner vorbei ins Tor.</p>
+                  <div class="game-card-meta"><span><svg class="icon"><use href="#icon-clock"></use></svg>2–4 MIN</span><span><svg class="icon"><use href="#icon-target"></use></svg>PRÄZISION</span></div>
+                  <button class="card-play" data-game="air-hockey"><span>Spiel starten</span><svg class="icon"><use href="#icon-arrow"></use></svg></button>
+                </div>
+              </article>
+
+              <article class="game-card game-card-tennis">
+                <div class="game-card-visual">
+                  <span class="game-number">02</span><span class="game-tag">DUELL</span>
+                  <div class="mini-table mini-tennis">
+                    <i class="mini-net"></i><i class="mini-paddle one"></i><i class="mini-paddle two"></i><i class="mini-ball"></i><i class="mini-ball-line"></i>
+                  </div>
+                </div>
+                <div class="game-card-body">
+                  <div class="game-card-title"><h3>Tischtennis</h3><span class="game-arrow"><svg class="icon"><use href="#icon-arrow"></use></svg></span></div>
+                  <p>Kurze Ballwechsel, fiese Winkel, steigendes Tempo. Wer zuerst die Nerven verliert, verliert auch.</p>
+                  <div class="game-card-meta"><span><svg class="icon"><use href="#icon-clock"></use></svg>2–5 MIN</span><span><svg class="icon"><use href="#icon-target"></use></svg>REAKTION</span></div>
+                  <button class="card-play" data-game="table-tennis"><span>Spiel starten</span><svg class="icon"><use href="#icon-arrow"></use></svg></button>
+                </div>
+              </article>
+
+              <article class="game-card game-card-rush">
+                <div class="game-card-visual">
+                  <span class="game-number">03</span><span class="game-tag">NEU</span>
+                  <div class="mini-ring-wrap">
+                    <div class="mini-ring"><i class="mini-ring-inner"></i><i class="mini-bot one"></i><i class="mini-bot two"></i><i class="mini-impact"></i></div>
+                    <span class="mini-dash-line one"></span><span class="mini-dash-line two"></span>
+                  </div>
+                </div>
+                <div class="game-card-body">
+                  <div class="game-card-title"><h3>Ring Rush</h3><span class="game-arrow"><svg class="icon"><use href="#icon-arrow"></use></svg></span></div>
+                  <p>Sumo meets Arcade. Nutze deinen Dash und befördere deinen Gegner aus dem leuchtenden Ring.</p>
+                  <div class="game-card-meta"><span><svg class="icon"><use href="#icon-clock"></use></svg>1–3 MIN</span><span><svg class="icon"><use href="#icon-bolt"></use></svg>AKTION</span></div>
+                  <button class="card-play" data-game="ring-rush"><span>Spiel starten</span><svg class="icon"><use href="#icon-arrow"></use></svg></button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="how-section" id="how-it-works">
+            <div class="section-heading">
+              <div><span class="section-index">02 / SO GEHT'S</span><h2>Ein Bildschirm. Zwei Legenden.</h2></div>
+              <p>Einfach zusammenrücken, Controls verteilen<br />und die erste Runde starten.</p>
+            </div>
+            <div class="steps-grid">
+              <article class="step-card"><span class="step-number">01</span><span class="step-icon"><svg class="icon"><use href="#icon-users"></use></svg></span><h3>Zu zweit zusammensitzen</h3><p>Arcade Duo ist für zwei Spieler an einem Gerät gebaut. Kein zweiter Screen nötig.</p></article>
+              <article class="step-card"><span class="step-number">02</span><span class="step-icon"><svg class="icon"><use href="#icon-keyboard"></use></svg></span><h3>Controls aufteilen</h3><p>Spieler 1 nutzt WASD, Spieler 2 die Pfeiltasten. Auf Touch-Geräten steuert ihr direkt.</p></article>
+              <article class="step-card"><span class="step-number">03</span><span class="step-icon"><svg class="icon"><use href="#icon-trophy"></use></svg></span><h3>Den Titel verteidigen</h3><p>Gewinne das Match und fordere direkt die Revanche. Der Verlierer zahlt die nächste Runde Snacks.</p></article>
+            </div>
+            <div class="controls-banner">
+              <div class="controls-banner-copy"><span class="section-index">STANDARD-CONTROLS</span><h3>Bereit für den Aufschlag?</h3><p>Die genauen Controls siehst du vor jedem Match noch einmal.</p></div>
+              <div class="versus-controls">
+                <div class="versus-player one"><span>SPIELER 1</span><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div></div>
+                <b>VS</b>
+                <div class="versus-player two"><span>SPIELER 2</span><div><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section id="game-screen" class="screen" hidden>
+          <div class="game-heading">
+            <button class="back-button" id="game-back" aria-label="Zurück zur Spielauswahl"><svg class="icon"><use href="#icon-back"></use></svg><span>Spielauswahl</span></button>
+            <div class="game-heading-copy"><span id="game-kicker">ARCADE DUO / 01</span><h1 id="game-title">Air Hockey</h1></div>
+            <button class="button button-ghost button-small" id="pause-button" aria-label="Spiel pausieren"><svg class="icon"><use href="#icon-pause"></use></svg><span>Pause</span><kbd>ESC</kbd></button>
+          </div>
+
+          <div class="scoreboard" role="group" aria-label="Aktueller Spielstand">
+            <div class="player-score player-one">
+              <div class="player-identity"><span class="player-dot"></span><div><strong id="player-one-name">Spieler 1</strong><small id="player-one-controls">WASD</small></div></div>
+              <strong class="score-value" id="player-one-score">0</strong>
+            </div>
+            <div class="match-center"><span id="match-label">FIRST TO 7</span><div><i></i><b>VS</b><i></i></div><small id="round-label">RUNDE 1</small></div>
+            <div class="player-score player-two">
+              <strong class="score-value" id="player-two-score">0</strong>
+              <div class="player-identity"><div><strong id="player-two-name">Spieler 2</strong><small id="player-two-controls">PFEILTASTEN</small></div><span class="player-dot"></span></div>
+            </div>
+          </div>
+
+          <div class="canvas-shell" id="canvas-shell">
+            <canvas id="game-canvas" tabindex="0" aria-label="Spielbereich für zwei Spieler">Dein Browser unterstützt leider kein Canvas.</canvas>
+            <div class="canvas-noise" aria-hidden="true"></div>
+            <div class="round-message" id="round-message" aria-live="polite" hidden></div>
+            <div class="game-overlay" id="game-overlay" aria-live="polite"></div>
+            <div class="game-toast" id="game-toast" aria-live="polite" hidden></div>
+          </div>
+
+          <div class="touch-controls" id="touch-controls" hidden>
+            <div class="touch-cluster"><div class="joystick" id="joystick-one" aria-label="Joystick Spieler 1"><div class="joystick-knob"></div></div><button class="dash-button one" id="dash-one">DASH</button><span>SPIELER 1</span></div>
+            <div class="touch-center"><svg class="icon"><use href="#icon-bolt"></use></svg><span>RING RUSH</span></div>
+            <div class="touch-cluster"><button class="dash-button two" id="dash-two">DASH</button><div class="joystick" id="joystick-two" aria-label="Joystick Spieler 2"><div class="joystick-knob"></div></div><span>SPIELER 2</span></div>
+          </div>
+
+          <div class="control-legend">
+            <div class="control-player one"><span class="control-index">P1</span><div><strong id="legend-one-name">Spieler 1</strong><span id="legend-one-controls">WASD bewegen</span></div><div class="key-group" id="legend-one-keys"></div></div>
+            <div class="control-tip" id="control-tip"><svg class="icon"><use href="#icon-touch"></use></svg><span>Auf Touch-Geräten: auf deiner Hälfte ziehen</span></div>
+            <div class="control-player two"><div class="key-group" id="legend-two-keys"></div><div><strong id="legend-two-name">Spieler 2</strong><span id="legend-two-controls">Pfeiltasten bewegen</span></div><span class="control-index">P2</span></div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer"><span>ARCADE DUO / LOCAL PLAY</span><span>KEIN LOGIN. KEIN SERVER. NUR DUELL.</span><button id="footer-help">Steuerung & Tipps <svg class="icon"><use href="#icon-arrow"></use></svg></button></footer>
+    </div>
+
+    <dialog class="modal" id="help-dialog" aria-labelledby="help-title">
+      <div class="modal-header"><div><span class="section-index">ARCADE DUO / HANDBUCH</span><h2 id="help-title">Steuerung & Tipps</h2></div><button class="icon-button" id="help-close" aria-label="Hilfe schließen"><svg class="icon"><use href="#icon-close"></use></svg></button></div>
+      <div class="help-grid">
+        <section class="help-game one"><span class="help-number">01</span><h3>Air Hockey</h3><p>Bewege deinen Schläger in deiner Hälfte. Triff den Puck mit Schwung und sichere die Ecken ab.</p><dl><div><dt>Spieler 1</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div><div><dt>Spieler 2</dt><dd><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></dd></div></dl><small>Touch: Schläger direkt auf der eigenen Hälfte ziehen.</small></section>
+        <section class="help-game two"><span class="help-number">02</span><h3>Tischtennis</h3><p>Bewege dich auf und ab. Treffpunkt und Schlägerbewegung bestimmen Winkel und Tempo des Balls.</p><dl><div><dt>Spieler 1</dt><dd><kbd>W</kbd><kbd>S</kbd></dd></div><div><dt>Spieler 2</dt><dd><kbd>↑</kbd><kbd>↓</kbd></dd></div></dl><small>Touch: Auf der eigenen Seite auf und ab ziehen.</small></section>
+        <section class="help-game three"><span class="help-number">03</span><h3>Ring Rush</h3><p>Bewege deinen Bot und stoße den Gegner über die Ringkante. Der Dash gibt kurzzeitig extra Tempo. Nach zehn Sekunden verengt sich der Ring.</p><dl><div><dt>Spieler 1</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>F</kbd></dd></div><div><dt>Spieler 2</dt><dd><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> + <kbd>Enter</kbd></dd></div></dl><small>Touch: Joysticks bewegen, DASH-Button auslösen.</small></section>
+      </div>
+      <div class="help-footer"><span><kbd>ESC</kbd> oder <kbd>P</kbd> pausiert jedes Match.</span><span>Bei Gleichstand zählt die nächste Runde doppelt so viel Spaß.</span></div>
+    </dialog>
+
+    <noscript><div class="noscript">Arcade Duo benötigt JavaScript, damit die Spiele im Browser laufen.</div></noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
