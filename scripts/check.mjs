@@ -2,6 +2,7 @@ import { readdir, readFile, access } from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { GAMES } from '../src/games/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const files = [path.join(root, 'server.mjs')];
@@ -35,6 +36,12 @@ const referencedIds = [...main.matchAll(/byId\('([^']+)'\)/g)].map((match) => ma
 const missingIds = referencedIds.filter((id) => !ids.includes(id));
 if (missingIds.length > 0) throw new Error(`Fehlende HTML-IDs: ${missingIds.join(', ')}`);
 
+if (GAMES.length !== 10) throw new Error(`Erwartet werden 10 Spiele, gefunden: ${GAMES.length}`);
+const missingIcons = GAMES.filter((game) => game.icon && !ids.includes(game.icon)).map((game) => game.icon);
+if (missingIcons.length > 0) throw new Error(`Fehlende Katalog-Icons: ${missingIcons.join(', ')}`);
+const incompleteCards = GAMES.filter((game) => !game.featured && (!game.cardTag || !game.cardDuration || !game.cardSkill || !game.icon));
+if (incompleteCards.length > 0) throw new Error(`Unvollständige Katalogkarten: ${incompleteCards.map((game) => game.id).join(', ')}`);
+
 const localReferences = [...html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)].map((match) => match[1]);
 for (const reference of localReferences) {
   await access(path.join(root, reference));
@@ -67,4 +74,4 @@ for (const character of css) {
 }
 if (depth !== 0 || quote) throw new Error('CSS-Klammern oder Strings sind nicht geschlossen.');
 
-console.log(`Geprüft: ${files.length} JavaScript-Dateien, ${ids.length} HTML-IDs, ${localReferences.length} lokale Referenzen und CSS-Struktur.`);
+console.log(`Geprüft: ${files.length} JavaScript-Dateien, ${GAMES.length} Spiele, ${ids.length} HTML-IDs, ${localReferences.length} lokale Referenzen und CSS-Struktur.`);

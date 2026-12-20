@@ -2,7 +2,7 @@ import { AudioEngine } from './core/audio.js';
 import { Input } from './core/input.js';
 import { Joystick } from './core/joystick.js';
 import { isPhoneDevice, isPhoneViewport, requestLandscapeOrientation } from './core/orientation.js';
-import { getGame } from './games/index.js';
+import { GAMES, getGame } from './games/index.js';
 
 const FIXED_STEP = 1 / 120;
 const STORAGE_NAMES = 'arcade-duo-names';
@@ -38,6 +38,11 @@ function writeStorage(key, value) {
   try {
     localStorage.setItem(key, value);
   } catch {}
+}
+
+function hexToRgb(hex) {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return `${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}`;
 }
 
 class ArcadeApp {
@@ -93,6 +98,8 @@ class ArcadeApp {
 
     document.body.classList.toggle('touch-device', this.touchDevice);
     document.body.classList.toggle('phone-device', this.phoneDevice);
+    this.renderAdditionalGames();
+    this.renderHelpGrid();
     this.bindInterface();
     this.bindJoysticks();
     this.updateSoundButton();
@@ -100,6 +107,40 @@ class ArcadeApp {
     this.route();
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
+  }
+
+  renderAdditionalGames() {
+    const grid = byId('game-grid');
+    grid.querySelectorAll('.catalog-dynamic').forEach((card) => card.remove());
+    const cards = GAMES.filter((game) => !game.featured).map((game) => `
+      <article class="game-card catalog-dynamic" style="--card-accent: ${game.accent}; --card-rgb: ${hexToRgb(game.accent)}">
+        <div class="game-card-visual">
+          <span class="game-number">${game.number}</span><span class="game-tag">${escapeHtml(game.cardTag)}</span>
+          <div class="catalog-emblem"><span class="catalog-orbit"></span><svg class="icon catalog-emblem-icon"><use href="#${game.icon}"></use></svg></div>
+        </div>
+        <div class="game-card-body">
+          <div class="game-card-title"><h3>${escapeHtml(game.name)}</h3><span class="game-arrow"><svg class="icon"><use href="#icon-arrow"></use></svg></span></div>
+          <p>${escapeHtml(game.description)}</p>
+          <div class="game-card-meta"><span><svg class="icon"><use href="#icon-clock"></use></svg>${escapeHtml(game.cardDuration)}</span><span><svg class="icon"><use href="#icon-target"></use></svg>${escapeHtml(game.cardSkill)}</span></div>
+          <button class="card-play" data-game="${game.id}"><span>Spiel starten</span><svg class="icon"><use href="#icon-arrow"></use></svg></button>
+        </div>
+      </article>
+    `).join('');
+    grid.insertAdjacentHTML('beforeend', cards);
+  }
+
+  renderHelpGrid() {
+    byId('help-grid').innerHTML = GAMES.map((game) => `
+      <section class="help-game">
+        <span class="help-number">${game.number}</span><h3 style="color: ${game.accent}">${escapeHtml(game.name)}</h3>
+        <p>${escapeHtml(game.description)}</p>
+        <dl>
+          <div><dt>Spieler 1</dt><dd>${game.players[0].keys.map((key) => `<kbd>${escapeHtml(key)}</kbd>`).join('')}</dd></div>
+          <div><dt>Spieler 2</dt><dd>${game.players[1].keys.map((key) => `<kbd>${escapeHtml(key)}</kbd>`).join('')}</dd></div>
+        </dl>
+        <small>${escapeHtml(game.touchHelp ?? game.controlTip)}</small>
+      </section>
+    `).join('');
   }
 
   loadPlayerNames() {

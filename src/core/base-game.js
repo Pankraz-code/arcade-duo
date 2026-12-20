@@ -197,11 +197,11 @@ export class BaseGame {
 
   renderGame() {}
 
-  awardPoint(player, message = '') {
-    const event = this.match.awardPoint(player, message);
+  awardPoint(player, message = '', continuous = false) {
+    const event = this.match.awardPoint(player, message, continuous);
     if (!event) return false;
     this.audio.play(event.type === 'matchOver' ? 'win' : 'score');
-    this.addShake(event.type === 'matchOver' ? 18 : 11);
+    this.addShake(event.type === 'matchOver' ? 18 : continuous ? 3 : 11);
     this.emit(event.type, { ...event, message });
     this.emitState();
     return true;
