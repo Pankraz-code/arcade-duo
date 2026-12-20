@@ -13,8 +13,10 @@ test('game catalog contains three unique playable games', () => {
     assert.ok(game.targetOptions.includes(game.targetScore));
     assert.equal(game.players.length, 2);
     assert.equal(game.mobilePlayers.length, 2);
+    assert.equal(game.landscapePlayers.length, 2);
     assert.ok(game.verticalRatio);
     assert.ok(game.mobileControlTip);
+    assert.ok(game.landscapeControlTip);
     assert.equal(getGame(game.id), game);
   }
   assert.equal(getGame('missing-game'), undefined);

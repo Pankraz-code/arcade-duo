@@ -2821,7 +2821,7 @@ kbd {
 }
 
 @media (max-width: 820px) and (orientation: portrait) {
-  body.touch-device .mobile-help-note {
+  body.phone-device .mobile-help-note {
     display: block;
     margin-bottom: 18px;
     padding: 14px;
@@ -2980,6 +2980,243 @@ kbd {
   #game-screen.mobile-versus .dash-button {
     width: 50px;
     height: 50px;
+  }
+}
+
+.rotate-hint {
+  position: fixed;
+  z-index: 200;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  width: min(calc(100% - 28px), 420px);
+  display: grid;
+  gap: 7px;
+  padding: 15px 16px;
+  border: 1px solid rgba(200, 255, 90, 0.28);
+  border-radius: 14px;
+  background: rgba(18, 23, 16, 0.96);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+}
+
+.rotate-hint strong {
+  color: var(--lime);
+  font-size: 13px;
+}
+
+.rotate-hint span {
+  color: #b5bdb1;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.rotate-hint button {
+  justify-self: start;
+  margin-top: 3px;
+  padding: 7px 12px;
+  border: 1px solid rgba(200, 255, 90, 0.25);
+  border-radius: 8px;
+  background: var(--lime-soft);
+  color: var(--lime);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-height: 820px) and (orientation: landscape) {
+  body.phone-device.mobile-match-active {
+    overflow: hidden;
+    background: #080b10;
+  }
+
+  body.phone-device.mobile-match-active .app-shell {
+    width: 100vw;
+    max-width: none;
+    margin: 0;
+  }
+
+  body.phone-device.mobile-match-active .site-header,
+  body.phone-device.mobile-match-active .site-footer {
+    display: none;
+  }
+
+  body.phone-device #game-screen.mobile-match-active {
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #080b10;
+    animation: none;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .canvas-shell {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .game-heading {
+    position: absolute;
+    z-index: 50;
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    left: max(8px, env(safe-area-inset-left));
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .game-heading-copy,
+  body.phone-device #game-screen.mobile-match-active .back-button span,
+  body.phone-device #game-screen.mobile-match-active #pause-button span,
+  body.phone-device #game-screen.mobile-match-active #pause-button kbd,
+  body.phone-device #game-screen.mobile-match-active .control-legend,
+  body.phone-device #game-screen.mobile-match-active .touch-center,
+  body.phone-device #game-screen.mobile-match-active .touch-cluster > span {
+    display: none;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .back-button,
+  body.phone-device #game-screen.mobile-match-active #pause-button {
+    width: 38px;
+    height: 38px;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: rgba(8, 11, 16, 0.78);
+    backdrop-filter: blur(8px);
+    pointer-events: auto;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .scoreboard {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    display: block;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .player-score {
+    position: absolute;
+    top: 50%;
+    width: 82px;
+    min-height: 0;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 5px;
+    border-radius: 12px;
+    background: rgba(8, 11, 16, 0.72);
+    backdrop-filter: blur(8px);
+    transform: translateY(-50%);
+  }
+
+  body.phone-device #game-screen.mobile-match-active .player-one {
+    left: max(8px, env(safe-area-inset-left));
+  }
+
+  body.phone-device #game-screen.mobile-match-active .player-two {
+    right: max(8px, env(safe-area-inset-right));
+  }
+
+  body.phone-device #game-screen.mobile-match-active .player-identity {
+    justify-content: center;
+    gap: 4px;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .player-identity .player-dot,
+  body.phone-device #game-screen.mobile-match-active .player-identity small {
+    display: none;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .player-identity strong {
+    max-width: 72px;
+    font-size: 8px;
+    text-align: center;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .player-two .player-identity {
+    text-align: center;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .score-value {
+    min-width: 0;
+    font-size: 26px;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .match-center {
+    position: absolute;
+    top: max(8px, env(safe-area-inset-top));
+    left: 50%;
+    width: 110px;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(8, 11, 16, 0.72);
+    backdrop-filter: blur(8px);
+    transform: translateX(-50%);
+  }
+
+  body.phone-device #game-screen.mobile-match-active .match-center > div {
+    margin: 2px 0;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .match-center small {
+    display: none;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .touch-controls:not([hidden]) {
+    position: absolute;
+    z-index: 25;
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: max(8px, env(safe-area-inset-left));
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0;
+    pointer-events: none;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .touch-cluster {
+    width: auto;
+    gap: 10px;
+    padding: 6px;
+    border-radius: 16px;
+    background: rgba(8, 11, 16, 0.55);
+    backdrop-filter: blur(6px);
+    pointer-events: auto;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .joystick {
+    width: 64px;
+    height: 64px;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .joystick-knob {
+    width: 30px;
+    height: 30px;
+  }
+
+  body.phone-device #game-screen.mobile-match-active .dash-button {
+    width: 48px;
+    height: 48px;
+    font-size: 8px;
   }
 }
 

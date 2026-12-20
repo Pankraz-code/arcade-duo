@@ -1,6 +1,7 @@
 import { AudioEngine } from './core/audio.js';
 import { Input } from './core/input.js';
 import { Joystick } from './core/joystick.js';
+import { isPhoneDevice, isPhoneViewport, requestLandscapeOrientation } from './core/orientation.js';
 import { getGame } from './games/index.js';
 
 const FIXED_STEP = 1 / 120;
@@ -62,6 +63,7 @@ class ArcadeApp {
       keyGroups: [byId('legend-one-keys'), byId('legend-two-keys')],
       controlTip: byId('control-tip'),
       touchControls: byId('touch-controls'),
+      rotateHint: byId('rotate-hint'),
       sound: byId('sound-toggle'),
       help: byId('help-dialog'),
     };
@@ -70,9 +72,15 @@ class ArcadeApp {
     this.audio = new AudioEngine(readStorage(STORAGE_SOUND, 'true') !== 'false');
     this.playerNames = this.loadPlayerNames();
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.touchDevice = navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
+    const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    this.touchDevice = navigator.maxTouchPoints > 0 || coarsePointer;
+    this.phoneDevice = isPhoneDevice(this.touchDevice, coarsePointer, navigator.userAgent);
     this.verticalLayout = this.shouldUseVerticalLayout();
     this.viewportFrame = null;
+    this.mobileFullscreen = false;
+    this.mobileLandscapeActive = false;
+    this.landscapeRequestId = 0;
+    this.rotateHintTimer = null;
     this.activeGame = null;
     this.activeMetadata = null;
     this.accumulator = 0;
@@ -84,6 +92,7 @@ class ArcadeApp {
     this.joysticks = [];
 
     document.body.classList.toggle('touch-device', this.touchDevice);
+    document.body.classList.toggle('phone-device', this.phoneDevice);
     this.bindInterface();
     this.bindJoysticks();
     this.updateSoundButton();
@@ -167,6 +176,9 @@ class ArcadeApp {
       if (document.hidden && this.activeGame) this.activeGame.pause();
     });
     this.elements.canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+    byId('rotate-hint-close').addEventListener('click', () => {
+      this.elements.rotateHint.hidden = true;
+    });
   }
 
   bindJoysticks() {
@@ -215,6 +227,7 @@ class ArcadeApp {
     this.audio.unlock();
     this.audio.play('click');
     if (action === 'start' || action === 'restart') {
+      this.enterMobileLandscape();
       this.activeGame.startMatch();
       this.elements.canvas.focus({ preventScroll: true });
     } else if (action === 'resume') {
@@ -246,6 +259,7 @@ class ArcadeApp {
   }
 
   showHome() {
+    this.exitMobileLandscape();
     const hadActiveGame = Boolean(this.activeGame);
     if (this.activeGame) {
       this.activeGame.destroy();
@@ -309,14 +323,72 @@ class ArcadeApp {
     window.scrollTo({ top: 0, behavior: this.reducedMotion ? 'auto' : 'smooth' });
   }
 
+  async enterMobileLandscape() {
+    if (!isPhoneViewport(this.phoneDevice, window.innerWidth, window.innerHeight)) return;
+    const requestId = ++this.landscapeRequestId;
+    const hadFullscreen = Boolean(document.fullscreenElement);
+    this.mobileLandscapeActive = true;
+    this.elements.game.classList.add('mobile-match-active');
+    document.body.classList.add('mobile-match-active');
+    this.elements.rotateHint.hidden = true;
+    clearTimeout(this.rotateHintTimer);
+    const result = await requestLandscapeOrientation(document, window.screen);
+    if (requestId !== this.landscapeRequestId || !this.mobileLandscapeActive) {
+      if (result.fullscreen && !hadFullscreen && document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+        try {
+          const exit = document.exitFullscreen();
+          exit?.catch?.(() => {});
+        } catch {}
+      }
+      return;
+    }
+    this.mobileFullscreen = result.fullscreen && (this.mobileFullscreen || !hadFullscreen);
+    this.onViewportChange();
+    this.scheduleRotateHint();
+  }
+
+  exitMobileLandscape() {
+    const wasActive = this.mobileLandscapeActive;
+    this.landscapeRequestId += 1;
+    this.mobileLandscapeActive = false;
+    clearTimeout(this.rotateHintTimer);
+    this.rotateHintTimer = null;
+    this.elements.rotateHint.hidden = true;
+    this.elements.game.classList.remove('mobile-match-active');
+    document.body.classList.remove('mobile-match-active');
+    if (this.mobileFullscreen && document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+      try {
+        const exit = document.exitFullscreen();
+        exit?.catch?.(() => {});
+      } catch {}
+    }
+    if (wasActive) {
+      try {
+        const unlock = window.screen.orientation?.unlock?.();
+        unlock?.catch?.(() => {});
+      } catch {}
+    }
+    this.mobileFullscreen = false;
+  }
+
+  scheduleRotateHint() {
+    clearTimeout(this.rotateHintTimer);
+    this.rotateHintTimer = setTimeout(() => {
+      if (document.body.classList.contains('mobile-match-active') && window.innerHeight > window.innerWidth) {
+        this.elements.rotateHint.hidden = false;
+      }
+    }, 700);
+  }
+
   shouldUseVerticalLayout() {
-    return this.touchDevice && window.innerWidth <= 820 && window.innerHeight > window.innerWidth;
+    return this.phoneDevice && window.innerWidth <= 820 && window.innerHeight > window.innerWidth;
   }
 
   onViewportChange() {
     if (this.viewportFrame) return;
     this.viewportFrame = requestAnimationFrame(() => {
       this.viewportFrame = null;
+      if (window.innerWidth >= window.innerHeight) this.elements.rotateHint.hidden = true;
       const vertical = this.shouldUseVerticalLayout();
       if (vertical !== this.verticalLayout) {
         this.verticalLayout = vertical;
@@ -335,16 +407,23 @@ class ArcadeApp {
     this.elements.game.classList.toggle('joystick-game', metadata.touchMode === 'joystick');
     this.elements.canvasShell.classList.toggle('vertical-game', vertical);
     this.elements.canvasShell.style.setProperty('--game-ratio', vertical ? metadata.verticalRatio : metadata.ratio);
-    this.elements.controlTip.querySelector('span').textContent = vertical ? metadata.mobileControlTip : metadata.controlTip;
+    this.elements.controlTip.querySelector('span').textContent = this.getActiveControlTip();
     this.activeGame?.setVertical(vertical);
     this.joysticks.forEach((joystick, player) => joystick.setRotated(vertical && player === 1));
     this.updateControlLegend();
     if (refreshOverlay) this.syncUI(true);
   }
 
+  getActiveControlTip() {
+    if (!this.activeMetadata) return '';
+    if (!this.phoneDevice) return this.activeMetadata.controlTip;
+    return this.verticalLayout ? this.activeMetadata.mobileControlTip : this.activeMetadata.landscapeControlTip;
+  }
+
   getActiveControls() {
     if (!this.activeMetadata) return [];
-    return this.verticalLayout ? this.activeMetadata.mobilePlayers : this.activeMetadata.players;
+    if (!this.phoneDevice) return this.activeMetadata.players;
+    return this.verticalLayout ? this.activeMetadata.mobilePlayers : this.activeMetadata.landscapePlayers;
   }
 
   updateControlLegend() {
@@ -470,9 +549,11 @@ class ArcadeApp {
   renderReadyOverlay(snapshot) {
     const metadata = this.activeMetadata;
     const controls = this.getActiveControls();
-    const placementNote = this.verticalLayout
-      ? '<div class="mobile-placement-note"><strong>SPIELER 2</strong> oben an der Kamera · <strong>SPIELER 1</strong> unten am Ladeanschluss</div>'
-      : '';
+    const placementNote = !this.phoneDevice
+      ? ''
+      : this.verticalLayout
+        ? '<div class="mobile-placement-note"><strong>SPIELER 2</strong> oben an der Kamera · <strong>SPIELER 1</strong> unten am Ladeanschluss</div>'
+        : '<div class="mobile-placement-note"><strong>SPIELER 1</strong> links · <strong>SPIELER 2</strong> rechts · nach dem Start großes Vollbild-Querformat</div>';
     const targetButtons = metadata.targetOptions.map((target) => `
       <button class="target-option ${target === snapshot.targetScore ? 'active' : ''}" data-target="${target}" aria-pressed="${target === snapshot.targetScore}">${target}</button>
     `).join('');
@@ -495,7 +576,7 @@ class ArcadeApp {
           <div class="overlay-control"><strong>SPIELER 2</strong><span>${controls[1].detail}</span></div>
         </div>
         <div class="overlay-actions"><button class="button button-primary" data-overlay-action="start"><svg class="icon"><use href="#icon-play"></use></svg>Match starten<svg class="icon"><use href="#icon-arrow"></use></svg></button></div>
-        <span class="overlay-note">${this.verticalLayout ? 'Direkter Touch ohne Glättung · Gerät hochkant zwischen euch halten' : 'ESC pausiert · Auf Touch-Geräten direkt im Spielfeld steuern'}</span>
+        <span class="overlay-note">${this.phoneDevice ? (this.verticalLayout ? 'Direkter Touch ohne Glättung · Gerät hochkant zwischen euch halten' : 'Vollbild-Querformat · direkter Touch ohne Glättung') : 'ESC pausiert · Auf Touch-Geräten direkt im Spielfeld steuern'}</span>
       </div>
     `;
   }

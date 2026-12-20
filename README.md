@@ -59,7 +59,11 @@ Der mitgelieferte Server bindet ausschließlich an `127.0.0.1` und dient nur der
 
 ### Handy im Gegenüber-Modus
 
-Auf Touch-Geräten im Hochformat wird das Spielfeld automatisch hochkant ausgerichtet. **Spieler 2 sitzt oben an der Kamera, Spieler 1 unten am Ladeanschluss.** Punktanzeigen und Controls sind den jeweiligen Geräteseiten zugeordnet. Air Hockey und Tischtennis folgen jedem Finger ohne Glättung direkt 1:1. Bei Ring Rush liegt der obere Joystick für Spieler 2 um 180° gedreht oben, der Joystick für Spieler 1 unten; beide reagieren ohne spürbare Anlaufzeit und stoppen beim Loslassen sofort. Beim Drehen des Geräts wechselt die Anwendung automatisch zwischen Hoch- und Querformat. Die PC-Steuerung bleibt unverändert.
+Auf Phone-Geräten im Hochformat wird das Spielfeld automatisch hochkant ausgerichtet. **Spieler 2 sitzt oben an der Kamera, Spieler 1 unten am Ladeanschluss.** Punktanzeigen und Controls sind den jeweiligen Geräteseiten zugeordnet. Air Hockey und Tischtennis folgen jedem Finger ohne Glättung direkt 1:1. Bei Ring Rush liegt der obere Joystick für Spieler 2 um 180° gedreht oben, der Joystick für Spieler 1 unten; beide reagieren ohne spürbare Anlaufzeit und stoppen beim Loslassen sofort. Beim Drehen des Geräts wechselt die Anwendung automatisch zwischen Hoch- und Querformat. Die PC-Steuerung bleibt unverändert.
+
+### Großes Handy-Querformat nach dem Start
+
+Beim Antippen von **Match starten** oder **Revanche** auf Phone-Größen fordert die App Fullscreen und – sofern der Browser dies unterstützt – eine Sperre im Querformat an. Das Canvas füllt anschließend den gesamten verfügbaren Bildschirm; Punktstände und Ring-Rush-Controls liegen kompakt an den Rändern. Unterstützt der Browser die automatische Drehung nicht, erscheint ein Hinweis, das Handy seitlich zu halten. Sobald das Querformat erreicht ist, gilt ebenfalls das vollflächige Layout. Über **Spielauswahl** oder **Beenden** werden Fullscreen und Orientation Lock wieder gelöst. Auf dem PC – auch auf touchfähigen Laptops – werden weder Fullscreen noch die Display-Ausrichtung verändert.
 
 Allgemein:
 
